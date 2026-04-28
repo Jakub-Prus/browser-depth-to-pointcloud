@@ -2,6 +2,27 @@
 
 Instant spatial preview from a single camera image.
 
+## Current status
+
+Slice 1 is implemented: the repository now contains the React + Vite + TypeScript app scaffold, the workflow shell UI, shared application state, and baseline unit tests.
+
+## Getting started
+
+```bash
+pnpm install
+pnpm dev
+```
+
+## Verification
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test:run
+pnpm build
+pnpm test:e2e
+```
+
 ## Business case
 
 - Real estate: quick room depth preview
