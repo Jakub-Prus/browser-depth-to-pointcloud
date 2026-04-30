@@ -1,7 +1,19 @@
-import { PANEL_IDS, STATUS_COPY } from '../../constants/app'
+import { useAppState } from '../../app/use-app-state'
+import {
+  DEPTH_MODEL_OPTIONS,
+  type DepthModelId,
+} from '../inference/inference-runtime'
+import {
+  PANEL_HINTS,
+  PANEL_IDS,
+  STATUS_BODIES,
+  STATUS_FALLBACK_ERROR,
+  STATUS_PANEL_LABELS,
+  STATUS_RUNTIME_UNAVAILABLE,
+  STATUS_TITLES,
+} from '../../constants/app'
 import { Panel } from '../../components/panel'
 import { StateMessage } from '../../components/state-message'
-import { useAppState } from '../../app/use-app-state'
 
 const statusToneMap = {
   idle: 'info',
@@ -12,50 +24,77 @@ const statusToneMap = {
 
 export const StatusPanel = () => {
   const {
-    state: { errorMessage, processingStatus, runtimeLabel, selectedFile },
+    dispatch,
+    state: {
+      errorMessage,
+      processingStatus,
+      runtimeLabel,
+      selectedDepthModelId,
+      selectedFile,
+    },
   } = useAppState()
 
   const selectedFileSummary = selectedFile
-    ? `${selectedFile.name} • ${selectedFile.type} • ${selectedFile.sizeInBytes.toLocaleString()} bytes`
-    : 'No file selected'
+    ? `${selectedFile.name} - ${selectedFile.width} x ${selectedFile.height} - ${selectedFile.sizeInBytes.toLocaleString()} bytes`
+    : 'None'
 
-  const runtimeSummary = runtimeLabel ?? 'Runtime not initialized'
+  const runtimeSummary =
+    runtimeLabel ?? (processingStatus === 'error' ? STATUS_RUNTIME_UNAVAILABLE : STATUS_TITLES.idle)
 
-  const statusCopy = (() => {
+  const message = (() => {
     switch (processingStatus) {
+      case 'error':
+        return {
+          title: STATUS_TITLES.error,
+          body: errorMessage ?? STATUS_FALLBACK_ERROR,
+        }
       case 'loading':
         return {
-          title: STATUS_COPY.loadingTitle,
-          body: STATUS_COPY.loadingBody,
+          title: STATUS_TITLES.loading,
+          body: STATUS_BODIES.loading,
         }
       case 'ready':
         return {
-          title: STATUS_COPY.readyTitle,
-          body: STATUS_COPY.readyBody,
-        }
-      case 'error':
-        return {
-          title: STATUS_COPY.errorTitle,
-          body: errorMessage ?? 'An unknown workflow error occurred.',
+          title: STATUS_TITLES.ready,
         }
       case 'idle':
       default:
         return {
-          title: STATUS_COPY.idleTitle,
-          body: STATUS_COPY.idleBody,
+          title: STATUS_TITLES.idle,
         }
     }
   })()
 
   return (
-    <Panel
-      description="Workflow readiness, runtime details, and recoverable errors are surfaced here."
-      id={PANEL_IDS.status}
-      title="Workflow status"
-    >
+    <Panel hint={PANEL_HINTS.status} id={PANEL_IDS.status} title="Status">
       <dl className="status-metadata">
         <div>
-          <dt>Selected file</dt>
+          <dt>{STATUS_PANEL_LABELS.depthModel}</dt>
+          <dd>
+            <label className="status-select">
+              <span className="visually-hidden">{STATUS_PANEL_LABELS.depthModel}</span>
+              <select
+                aria-label={STATUS_PANEL_LABELS.depthModel}
+                className="status-select__control"
+                onChange={(event) =>
+                  dispatch({
+                    type: 'set-depth-model',
+                    depthModelId: event.target.value as DepthModelId,
+                  })
+                }
+                value={selectedDepthModelId}
+              >
+                {DEPTH_MODEL_OPTIONS.map((modelOption) => (
+                  <option key={modelOption.id} value={modelOption.id}>
+                    {modelOption.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </dd>
+        </div>
+        <div>
+          <dt>File</dt>
           <dd>{selectedFileSummary}</dd>
         </div>
         <div>
@@ -63,10 +102,11 @@ export const StatusPanel = () => {
           <dd>{runtimeSummary}</dd>
         </div>
       </dl>
+      <p className="status-caption">{STATUS_PANEL_LABELS.modelSwitchHelp}</p>
       <div aria-busy={processingStatus === 'loading'}>
         <StateMessage
-          body={statusCopy.body}
-          title={statusCopy.title}
+          body={message.body}
+          title={message.title}
           tone={statusToneMap[processingStatus]}
         />
       </div>

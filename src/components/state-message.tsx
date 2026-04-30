@@ -1,5 +1,5 @@
 interface StateMessageProps {
-  body: string
+  body?: string
   tone: 'empty' | 'error' | 'info' | 'success'
   title: string
 }
@@ -7,6 +7,6 @@ interface StateMessageProps {
 export const StateMessage = ({ body, tone, title }: StateMessageProps) => (
   <div className={`state-message state-message--${tone}`}>
     <p className="state-message__title">{title}</p>
-    <p className="state-message__body">{body}</p>
+    {body ? <p className="state-message__body">{body}</p> : null}
   </div>
 )

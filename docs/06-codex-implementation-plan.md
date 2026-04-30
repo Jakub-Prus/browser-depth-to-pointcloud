@@ -51,7 +51,7 @@ Before feature work, Codex should establish the project contract:
 Exit criteria:
 
 - App boots locally.
-- `npm run build`, `npm run typecheck`, and unit tests pass.
+- `pnpm build`, `pnpm typecheck`, and unit tests pass.
 - Folder structure matches the technical design.
 
 ## Implementation slices
@@ -77,16 +77,49 @@ Exit criteria:
 - A user can load the app and understand the intended workflow.
 - Core state model exists and is test-covered.
 
+## Pre-Slice-2 UX simplification pass
+
+Goal: Remove "standard AI app" behavior before real upload flow work starts.
+
+Design direction:
+
+1. Keep the screen calm and direct rather than chatty or tutorial-heavy.
+2. Default to short labels, short status text, and obvious actions.
+3. Put extra explanation behind hover, tooltip, or secondary affordance instead of inline paragraphs.
+4. Show only the controls needed for the current step.
+5. Prefer empty space, clear hierarchy, and predictable layout over decorative complexity.
+
+Build:
+
+1. Audit Slice 1 copy and remove any text that feels like narration rather than instruction.
+2. Replace long empty-state blocks with short labels plus optional hover hints where context still matters.
+3. Reduce visual noise in the hero and panel chrome so the upload action becomes the primary focal point.
+4. Define a lightweight tooltip/help pattern to reuse in later slices for runtime, validation, and export hints.
+5. Adjust panel states so loading, error, and idle variants are concise and do not repeat the same message in multiple places.
+
+Tests:
+
+1. App still exposes the primary action and panel structure after copy reduction.
+2. Hover-only help does not hide critical error or recovery information.
+3. State transitions remain clear when inline explanatory text is reduced.
+
+Exit criteria:
+
+- The app reads like a tool, not an assistant.
+- Important guidance is present but mostly progressive, not always visible.
+- Slice 2 can build on a simpler shell without reworking the interaction model again.
+
 ## Slice 2: Image input pipeline
 
 Goal: Accept and validate local images safely.
 
 Build:
 
-1. Upload control for PNG and JPEG.
+1. Upload control for PNG and JPEG, with the upload action visually dominant on first load.
 2. File validation for type and basic size/resolution guards.
 3. Original image preview generation.
 4. Reset/retry flow when validation fails.
+5. Tooltip or hover hints only where they clarify limits, accepted formats, or recovery steps.
 
 Tests:
 
@@ -99,6 +132,7 @@ Exit criteria:
 
 - User can upload a supported image and see the preview immediately.
 - Invalid input failures are recoverable without page refresh.
+- The upload flow stays simple and does not reintroduce dense explanatory UI.
 
 ## Slice 3: Inference runtime spike and adapter
 
@@ -226,10 +260,10 @@ Build:
 
 Tests and verification:
 
-1. Run `npm run build`
-2. Run `npm run typecheck`
-3. Run `npm run test:run`
-4. Run `npm run test:e2e`
+1. Run `pnpm build`
+2. Run `pnpm typecheck`
+3. Run `pnpm test:run`
+4. Run `pnpm test:e2e`
 5. Perform manual smoke checks in Chrome and Edge
 
 Exit criteria:
@@ -289,6 +323,7 @@ For each slice, Codex should:
 4. Keep UI, inference, geometry, viewer, and export concerns separated.
 5. Run the relevant verification commands before moving to the next slice.
 6. Update docs when implementation changes scope, assumptions, or commands.
+7. Avoid assistant-like or overly narrated UI copy unless it is required for recovery or safety.
 
 ## Suggested implementation order
 
